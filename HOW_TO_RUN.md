@@ -63,3 +63,24 @@ npm start
 2. Select desired **Drone Parameters**.
 3. Click the **DISPATCH DRONE** button.
 4. Watch the map populate with the color-synchronized seismic markers and optimized TSP reconnaissance route.
+
+## Research planning modules
+
+The top navigation keeps **EPICENTER ROUTING** separate from **SEARCH COVERAGE**, **ROUTE ANALYSIS**, and **MISSIONS**.
+
+- In **SEARCH COVERAGE**, select an earthquake risk anchor (optional), click **SELECT REGION ON MAP**, then click two map corners to define a rectangle. Choose grid and energy assumptions before generating a plan.
+- In **ROUTE ANALYSIS**, dispatch at least two epicenter waypoints first; then adjust the objective and energy weights and compare candidates.
+- In **MISSIONS**, select a saved mission to assign the simulated UAV, advance search progress, create reproducible candidate reports, verify a candidate, and replan the remaining cells.
+
+Mission records are stored locally in `backend/data/missions.json`. Set `SEISMICA_MISSIONS_FILE` to an alternate JSON path when running the backend if desired. These flows are planning simulations; they do not control a real aircraft or detect real survivors.
+
+## Tests
+
+```bash
+cd backend
+npm test
+
+cd ../frontend
+npm test -- --watchAll=false
+npm run build
+```

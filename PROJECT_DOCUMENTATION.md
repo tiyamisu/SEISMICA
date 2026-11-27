@@ -1,6 +1,8 @@
 # SEISMICA
 ### Complete Project Documentation
 
+> **Implementation status:** This document contains proposal/history material and describes some planned systems that are not present in the checked-in source. The current implementation is the TSP dashboard plus the area-coverage, route-analysis, mission, priority, energy-estimation, and simulated-verification modules listed in `README.md` and `RESEARCH_ALIGNMENT.md`. Consult those files and the source tree for verified capabilities.
+
 > **Author:** Tiyasha Sarkar
 > **Version:** 3.0.0
 > **Stack:** Node.js · Express · React · Leaflet · Recharts · Canvas API

@@ -1,5 +1,7 @@
 # SEISMICA: Comprehensive Technical Documentation & System Specification
 
+> **Implementation status:** This specification contains historical/proposed capabilities that are not all implemented in the repository. The checked-in source currently implements the live USGS/TSP dashboard and the planning/mission simulations described in `README.md` and `RESEARCH_ALIGNMENT.md`. In particular, the Python/Scikit-Learn damage model, ground-road routing, radio network and aircraft control described below are not implemented.
+
 > **System Name:** SEISMICA  
 > **Subtitle:** Real-Time Seismic Telemetry Intelligence, Machine Learning Damage Estimation & Combinatorial Drone Reconnaissance Optimization  
 > **Author & Lead Architect:** Tiyasha Sarkar  

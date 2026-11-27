@@ -20,6 +20,7 @@ import WaypointManifest    from './components/WaypointManifest/WaypointManifest'
 import Waveform            from './components/Waveform/Waveform';
 import RouteLegend         from './components/RouteLegend/RouteLegend';
 import LiveStatus          from './components/LiveStatus/LiveStatus';
+import ResearchWorkbench   from './components/ResearchWorkbench';
 import { useTheme } from './context/ThemeContext';
 
 // ── Hooks & Services ──────────────────────────────────────────────────────────
@@ -188,6 +189,7 @@ function TelemetryPanel({ result, histData, histLoading, focusedRoute }) {
 //  ROOT APPLICATION
 // ═════════════════════════════════════════════════════════════════════════════
 export default function App() {
+  const [mode, setMode] = useState('tsp');
   // ── Mission parameters ────────────────────────────────────────────────────
   const [magnitude,    setMagnitude]    = useState(4.5);
   const [timeframe,    setTimeframe]    = useState('24h');
@@ -297,9 +299,9 @@ export default function App() {
   return (
     <div style={{
       display:             'grid',
-      gridTemplateAreas:   '"topbar topbar topbar" "left map right" "footer footer footer"',
-      gridTemplateColumns: '260px 1fr 300px',
-      gridTemplateRows:    '48px 1fr 40px',
+      gridTemplateAreas:   mode === 'tsp' ? '"topbar topbar topbar" "nav nav nav" "left map right" "footer footer footer"' : '"topbar topbar topbar" "nav nav nav" "workspace workspace workspace"',
+      gridTemplateColumns: mode === 'tsp' ? '260px minmax(0, 1fr) 300px' : 'minmax(0, 1fr)',
+      gridTemplateRows:    mode === 'tsp' ? '48px 38px minmax(0, 1fr) 40px' : '48px 38px minmax(0, 1fr)',
       width:               '100%',
       height:              '100%',
       background:          'var(--bg)',
@@ -317,8 +319,15 @@ export default function App() {
         timeframe={timeframe}
       />
 
+      <nav className="research-nav" style={{ gridArea: 'nav' }} aria-label="SEISMICA planning modules">
+        {[['tsp', 'EPICENTER ROUTING'], ['coverage', 'SEARCH COVERAGE'], ['analysis', 'ROUTE ANALYSIS'], ['missions', 'MISSIONS']].map(([key, label]) => <button key={key} className={mode === key ? 'selected' : ''} onClick={() => setMode(key)}>{label}</button>)}
+        {mode !== 'tsp' && <span className="research-nav-note">SIMULATED PLANNING · NOT FLIGHT CONTROL</span>}
+      </nav>
+
+      {mode !== 'tsp' ? <div className="research-workspace" style={{ gridArea: 'workspace' }}><ResearchWorkbench page={mode} quakes={mission.quakes} /></div> : <>
+
       {/* ── LEFT PANEL ───────────────────────────────────────────────────── */}
-      <div style={{
+    <div className="app-shell" style={{
         gridArea:      'left',
         display:       'flex',
         flexDirection: 'column',
@@ -422,6 +431,7 @@ export default function App() {
         quakeCount={mission.quakes.length}
         active={mission.isSuccess}
       />
+      </>}
     </div>
   );
 }

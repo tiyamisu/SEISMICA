@@ -1,5 +1,7 @@
 B.Tech Mini Project Report
 
+IMPLEMENTATION NOTE (2026-11-27): This report describes the proposed academic system and includes design claims that are not all present in the checked-in code. For the verified implementation, current algorithms, and explicit simulation limitations, see README.md and RESEARCH_ALIGNMENT.md.
+
 TITLE:
 SEISMICA – AI-POWERED EARTHQUAKE EMERGENCY ROUTE OPTIMIZATION AND RESPONSE SYSTEM
 

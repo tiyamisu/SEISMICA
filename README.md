@@ -8,7 +8,7 @@
 ![React](https://img.shields.io/badge/React-19-61dafb?style=for-the-badge&logo=react&logoColor=black)
 ![USGS](https://img.shields.io/badge/Data-USGS%20Live%20Feed-ff4d6d?style=for-the-badge)
 
-**A real-time earthquake monitoring and autonomous drone-routing Command Center powered by live USGS seismic data and advanced TSP optimisation algorithms.**
+**An earthquake reconnaissance and UAV mission-planning platform with live USGS data, heuristic route analysis, and reproducible search simulations.**
 
 [Live Demo](#) · [Report Bug](https://github.com/tiyamisu/SEISMICA/issues) · [Request Feature](https://github.com/tiyamisu/SEISMICA/issues)
 
@@ -18,7 +18,7 @@
 
 ## 📡 Project Overview
 
-**SEISMICA** is a full-stack emergency-response platform that ingests live earthquake data from the USGS GeoJSON feeds, calculates the optimal reconnaissance flight path across all active seismic events using a two-stage TSP solver (Nearest-Neighbour heuristic → 2-Opt local search), and renders the results on an interactive dark-themed command-center dashboard.
+**SEISMICA** combines its original live earthquake dashboard and Nearest-Neighbour + 2-Opt epicenter routing mode with a separate risk-weighted search-coverage planner, multi-objective route comparisons, and a locally persisted mission workflow. Planning outputs, battery estimates, and target reports are simulations; the application does not control aircraft or perform real survivor detection.
 
 The dashboard provides real-time telemetry, a 7-day historical magnitude histogram, an animated drone traversal, and a live seismic waveform — all designed to look and feel like an enterprise emergency-operations platform.
 
@@ -37,6 +37,11 @@ The dashboard provides real-time telemetry, a 7-day historical magnitude histogr
 | 🎛️ **Command Center UI** | CSS Grid dashboard — top bar, control matrix, telemetry panel, waveform footer |
 | 🌊 **Seismic Waveform** | Canvas `requestAnimationFrame` animation that reacts to active quake intensity |
 | 🔒 **Robust API** | Typed JSON responses, edge-case handling (0 / 1 quake), timeout & HTTP error mapping |
+| 🟧 **Search coverage** | User-drawn rectangular region, risk-weighted grid, footprint-based greedy set cover, open-path 2-Opt refinement, and baseline sweep comparison |
+| ⚖️ **Route analysis** | NN + 2-Opt baseline plus priority-aware alternatives, normalized objective weights, energy/time estimates, and Pareto candidate set |
+| 🗂️ **Mission management** | Persistent mission records, status lifecycle, UAV assignment, exact grid-cell progress, candidate reports, and priority re-planning |
+| 🎯 **Verification simulation** | Seeded simulated reports and animated V-profile confirmation pass with clearly illustrative confidence and overhead estimates |
+| 🔋 **Energy model** | Distance, hover, communication, and verification energy assumptions with battery reserve feasibility |
 
 ---
 
@@ -73,9 +78,11 @@ The dashboard provides real-time telemetry, a 7-day historical magnitude histogr
 
 ```
 SEISMICA/
-├── backend/                    # Express API server
-│   ├── server.js               # All routes + TSP service
-│   └── package.json
+├── backend/                    # Express API server and planning services
+│   ├── server.js
+│   ├── services/               # Coverage, energy, mission, priority, route and detection services
+│   ├── data/missions.json      # Local mission persistence
+│   └── test/                   # Service and HTTP integration tests
 │
 └── frontend/                   # React SPA
     ├── public/
@@ -83,7 +90,8 @@ SEISMICA/
     └── src/
         ├── index.js            # React entry point
         ├── index.css           # Global reset + Leaflet overrides
-        └── App.js              # Entire dashboard (components + styles)
+        ├── App.js               # Existing dashboard and module navigation
+        └── components/ResearchWorkbench.js
 ```
 
 ### API Endpoints
@@ -94,6 +102,18 @@ SEISMICA/
 | `GET` | `/api/stats` | Real-time global stats (count, avg/max/min magnitude) |
 | `GET` | `/api/history` | 7-day magnitude histogram bins |
 | `GET` | `/health` | Server health check |
+| `POST` | `/api/coverage/plan` | Risk-weighted grid and sweep alternatives |
+| `POST` | `/api/analysis/routes` | Point-route candidates and weighted/Pareto analysis |
+| `POST` | `/api/priority/score` | Score and order location priorities |
+| `GET`, `POST` | `/api/missions` | List persistent missions or create a planned search mission |
+| `GET` | `/api/missions/:id` | Inspect a mission |
+| `PATCH` | `/api/missions/:id/status` | Advance a valid mission state or assign a simulated UAV |
+| `PATCH` | `/api/missions/:id/progress` | Update visited grid cells and simulated energy consumed |
+| `POST` | `/api/missions/:id/candidates/simulate` | Generate seeded candidate reports |
+| `POST` | `/api/missions/:id/candidates/:candidateId/verify` | Simulate a V-profile confirmation maneuver |
+| `POST` | `/api/missions/:id/replan` | Recalculate the remaining coverage route using report locations as risk anchors |
+| `PATCH` | `/api/missions/:id/priority` | Set operator-adjusted mission priority |
+| `PATCH` | `/api/missions/:id/candidates/:candidateId/priority` | Set operator-adjusted candidate priority |
 
 ### TSP Algorithm Pipeline
 
@@ -160,6 +180,8 @@ npm start
 ```
 
 Open **http://localhost:3000** in your browser.
+
+Run backend tests with `cd backend && npm test`; run frontend tests with `cd frontend && npm test -- --watchAll=false`. See [TESTING.md](TESTING.md) for coverage and integration checks, and [RESEARCH_ALIGNMENT.md](RESEARCH_ALIGNMENT.md) for the research adaptations and assumptions.
 
 ### Using the Dashboard
 
